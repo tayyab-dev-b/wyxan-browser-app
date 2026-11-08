@@ -1,5 +1,6 @@
-import { Controller, Get, Param } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post } from '@nestjs/common';
 import { SitesService } from './sites.service';
+import { CreateSiteDto } from './create-site.dto';
 
 @Controller('sites')
 export class SitesController {
@@ -8,5 +9,10 @@ export class SitesController {
   @Get(':address')
   findByAddress(@Param('address') address: string) {
     return this.sitesService.findByAddress(address);
+  }
+
+  @Post()
+  create(@Body() dto: CreateSiteDto) {
+    return this.sitesService.create(dto);
   }
 }
