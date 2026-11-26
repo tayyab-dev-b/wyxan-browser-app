@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: wyxan-api
+    env: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm run start:prod
+    healthCheckPath: /
+    envVars:
+      - key: MONGODB_URI
+        sync: false
+      - key: PORT
+        sync: false
