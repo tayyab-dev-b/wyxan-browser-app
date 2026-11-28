@@ -10,8 +10,9 @@ import { AppModule } from './src/app.module';
 /**
  * Source for the Vercel serverless bundle.
  *
- * This file is NOT deployed directly. `npm run bundle:serverless`
- * bundles it (with esbuild, format=esm) into `api/index.mjs`, which
+ * This file is NOT deployed directly. It is bundled (with
+ * @vercel/ncc, format=esm — see DEPLOY_NOTES.md, "Vercel (API)")
+ * into `api/index.js`, which
  * is the actual Vercel function. The pre-bundled single ESM file is
  * necessary because NestJS ships ESM-only packages and Vercel's
  * per-file CommonJS transpile of the entry cannot require() them

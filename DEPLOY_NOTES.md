@@ -54,41 +54,45 @@ The API's root route (`GET /`) doubles as its health check — Render's
    `api/src/main.ts`), so the Vercel-hosted web app can call the
    Render-hosted API from the browser without further configuration.
 
-## Alternative: Vercel (API)
+## Vercel (API) — LIVE
 
-The API can also run as a Vercel serverless function instead of a
-Render web service — `api/api/index.ts` is a serverless entry that
-bootstraps the same Nest app once per process and serves it through a
-cached Express instance, and `api/vercel.json` rewrites every path to
-that function (60s max duration). `src/main.ts` is untouched and
-`npm run start:prod` keeps working for local / Render runs.
+The API runs as a Vercel serverless function — project **wyxan-api**,
+Root Directory `api`, production URL
+https://wyxan-api-zeta.vercel.app (deployed and seeded 2026-11-28).
+The web frontend is a separate project **wyxan-web** (Root Directory
+`web`, `NEXT_PUBLIC_API_URL=https://wyxan-api-zeta.vercel.app`), live
+at https://wyxan-web.vercel.app.
 
-To deploy this way:
+**The function is a pre-bundled single file**, `api/index.js` (plus
+its `*.index.js` chunk files and `xhr-sync-worker.js`), built with
+[@vercel/ncc](https://www.npmjs.com/package/@vercel/ncc) from the
+source entry `serverless.ts`. Do NOT replace it with a plain
+TypeScript entry under `api/`: Vercel's per-file CommonJS transpile
+cannot `require()` NestJS's ESM-only packages and every invocation
+dies with `ERR_REQUIRE_ESM` / `FUNCTION_INVOCATION_FAILED` (verified
+the hard way on 2026-11-28). The ncc bundle inlines everything, so no
+runtime `require()` of `@nestjs/*` ever happens. `src/main.ts` is
+untouched and `npm run start:prod` keeps working for local runs.
 
-1. Create a **separate Vercel project** for the API with its
-   **Root Directory set to `api`**. Do not override the build command —
-   Vercel detects and builds the function itself.
-2. Set the environment variables:
-   - `MONGODB_URI` — the Atlas connection string, pointing at the
-     `wyxan` database
-     (`mongodb+srv://<user>:<password>@<cluster>/wyxan?...`).
-   - `SEED_TOKEN` — a one-time secret of your choosing, used only for
-     the seed call below; remove it afterwards.
-3. Seed the database (once) by calling the temporary seed route,
-   which loads the same tidepool demo data as `npm run seed`:
+To regenerate the bundle after changing API code:
 
-   ```sh
-   curl -X POST https://<api-url>/__seed -H "x-seed-token: <SEED_TOKEN>"
-   ```
+```sh
+cd api
+npx @vercel/ncc build serverless.ts -o /tmp/ncc-out
+cp /tmp/ncc-out/index.js /tmp/ncc-out/*.index.js /tmp/ncc-out/xhr-sync-worker.js api/
+```
 
-   It answers with a JSON summary
-   (`{"seeded":true,"people":5,"sites":10,"visits":34}`). Without the
-   correct `x-seed-token` header it returns 404. After seeding, delete
-   the `SEED_TOKEN` environment variable (and the route can be removed
-   from `api/api/index.ts`).
-4. Point the web app at it: set `NEXT_PUBLIC_API_URL` to the Vercel
-   API URL in the web project, as in step 4 above. CORS needs no
-   changes — the serverless entry enables it just like `main.ts`.
+Then commit and push — the git-connected project redeploys itself.
+
+Environment variables (Production): only `MONGODB_URI` — the Atlas
+connection string pointing at the `wyxan` database, using the
+dedicated `wyxanuser` database user (never reuse the Task Manager
+app's `appuser`). The database was seeded once on 2026-11-28 with the
+tidepool demo data (5 people, 10 sites, 34 visits) through a
+temporary token-guarded seed route that has since been removed from
+the code and whose `SEED_TOKEN` variable was deleted — there is no
+seed route in the current deployment. To re-seed, run
+`npm run seed` locally against the Atlas URI instead.
 
 ## Sanity check after deploying
 
