@@ -175,7 +175,7 @@ async function main() {
   process.exit(0);
 }
 
-if (require.main === module) {
+if (process.argv[1]?.endsWith('seed.ts') || process.argv[1]?.endsWith('seed.js')) {
   main().catch((err) => {
     console.error(err);
     process.exit(1);
