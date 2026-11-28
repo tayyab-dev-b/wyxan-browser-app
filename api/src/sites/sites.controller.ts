@@ -1,6 +1,6 @@
 import { Body, Controller, Get, Param, Post } from '@nestjs/common';
-import { SitesService } from './sites.service';
-import { CreateSiteDto } from './create-site.dto';
+import { SitesService } from './sites.service.js';
+import { CreateSiteDto } from './create-site.dto.js';
 
 @Controller('sites')
 export class SitesController {
