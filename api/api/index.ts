@@ -5,8 +5,8 @@ import express, {
   type Request,
   type Response,
 } from 'express';
-import { AppModule } from '../src/app.module';
-import { runSeed } from '../src/seed';
+import { AppModule } from '../src/app.module.js';
+import { runSeed } from '../src/seed.js';
 
 /**
  * Vercel serverless entry for the Wyxan API.
