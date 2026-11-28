@@ -1,8 +1,8 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
-import { Visit, VisitDocument } from './visit.schema';
-import { CreateVisitDto } from './create-visit.dto';
+import { Visit, VisitDocument } from './visit.schema.js';
+import { CreateVisitDto } from './create-visit.dto.js';
 
 const ALLOWED_VIA = ['typed', 'link', 'back', 'forward', 'history', 'search'];
 
