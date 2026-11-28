@@ -6,6 +6,7 @@ import express, {
   type Response,
 } from 'express';
 import { AppModule } from '../src/app.module';
+import { runSeed } from '../src/seed';
 
 /**
  * Vercel serverless entry for the Wyxan API.
@@ -48,10 +49,42 @@ function bootstrapServer(): Promise<Express> {
   return bootstrapPromise;
 }
 
+/**
+ * Write a JSON response with plain Node http APIs (not Express's
+ * res.status().json()) so the intercepted route below behaves
+ * identically on Vercel and in a bare Node process.
+ */
+function sendJson(res: Response, status: number, body: unknown): void {
+  res.writeHead(status, { 'Content-Type': 'application/json' });
+  res.end(JSON.stringify(body));
+}
+
 export default async function handler(
   req: Request,
   res: Response,
 ): Promise<void> {
+  const path = (req.url ?? '').split('?')[0];
+
+  // One-time demo-data loader. Intercepted here, before the request
+  // reaches the Nest app, and deliberately NOT a Nest route: it only
+  // answers when the caller presents the SEED_TOKEN secret, and it
+  // will be removed once the production database has been seeded.
+  if (req.method === 'POST' && path === '/__seed') {
+    const expected = process.env.SEED_TOKEN;
+    if (!expected || req.headers['x-seed-token'] !== expected) {
+      sendJson(res, 404, { statusCode: 404, message: 'Not Found' });
+      return;
+    }
+    try {
+      const summary = await runSeed();
+      sendJson(res, 200, { seeded: true, ...summary });
+    } catch (err) {
+      console.error(err);
+      sendJson(res, 500, { seeded: false, error: 'Seed failed' });
+    }
+    return;
+  }
+
   const server = await bootstrapServer();
   server(req, res);
 }
