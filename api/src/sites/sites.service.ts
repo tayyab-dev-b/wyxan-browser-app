@@ -6,9 +6,9 @@ import {
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
-import { Site, SiteDocument } from './site.schema.js';
-import { CreateSiteDto } from './create-site.dto.js';
-import { sanitizeAndRewriteLinks } from './sanitize.js';
+import { Site, SiteDocument } from './site.schema';
+import { CreateSiteDto } from './create-site.dto';
+import { sanitizeAndRewriteLinks } from './sanitize';
 
 @Injectable()
 export class SitesService {

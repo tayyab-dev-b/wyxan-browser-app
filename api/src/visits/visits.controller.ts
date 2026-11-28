@@ -1,6 +1,6 @@
 import { Body, Controller, Get, Post, Query } from '@nestjs/common';
-import { VisitsService } from './visits.service.js';
-import { CreateVisitDto } from './create-visit.dto.js';
+import { VisitsService } from './visits.service';
+import { CreateVisitDto } from './create-visit.dto';
 
 @Controller('visits')
 export class VisitsController {
