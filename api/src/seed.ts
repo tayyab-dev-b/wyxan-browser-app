@@ -111,37 +111,73 @@ const VISITS: [string, string, string, string][] = [
   ['Yusuf', '10:36', 'quiet.zz', 'typed'],
 ];
 
+export interface SeedSummary {
+  people: number;
+  sites: number;
+  visits: number;
+}
+
+/**
+ * Load the demo data (people, sites, visits) into MongoDB.
+ *
+ * Uses its own dedicated Mongoose connection and closes it when done,
+ * so it can run safely inside a long-lived process (the Vercel
+ * serverless entry calls this for the one-time POST /__seed route)
+ * without touching the Nest app's connection. Returns a summary of
+ * how many documents were inserted.
+ */
+export async function runSeed(): Promise<SeedSummary> {
+  const connection = await mongoose.createConnection(uri).asPromise();
+  try {
+    const Person = connection.model('Person', PersonSchema);
+    const Site = connection.model('Site', SiteSchema);
+    const Visit = connection.model('Visit', VisitSchema);
+
+    await Person.deleteMany({});
+    await Site.deleteMany({});
+    await Visit.deleteMany({});
+
+    await Person.insertMany(PEOPLE.map((name) => ({ name })));
+    await Site.insertMany(
+      SITES.map((s) => ({ ...s, html: sanitizeAndRewriteLinks(s.html) })),
+    );
+    await Visit.insertMany(
+      VISITS.map(([personName, time, address, via]) => ({
+        personName,
+        address,
+        via,
+        at: new Date('2026-11-02T' + time + ':00.000Z'),
+      })),
+    );
+
+    const summary: SeedSummary = {
+      people: PEOPLE.length,
+      sites: SITES.length,
+      visits: VISITS.length,
+    };
+    console.log(
+      'Seeded: ' +
+        summary.people +
+        ' people, ' +
+        summary.sites +
+        ' sites, ' +
+        summary.visits +
+        ' visits',
+    );
+    return summary;
+  } finally {
+    await connection.close();
+  }
+}
+
 async function main() {
-  await mongoose.connect(uri);
-  const Person = mongoose.model('Person', PersonSchema);
-  const Site = mongoose.model('Site', SiteSchema);
-  const Visit = mongoose.model('Visit', VisitSchema);
-
-  await Person.deleteMany({});
-  await Site.deleteMany({});
-  await Visit.deleteMany({});
-
-  await Person.insertMany(PEOPLE.map((name) => ({ name })));
-  await Site.insertMany(
-    SITES.map((s) => ({ ...s, html: sanitizeAndRewriteLinks(s.html) })),
-  );
-  await Visit.insertMany(
-    VISITS.map(([personName, time, address, via]) => ({
-      personName,
-      address,
-      via,
-      at: new Date('2026-11-02T' + time + ':00.000Z'),
-    })),
-  );
-
-  console.log(
-    'Seeded: ' + PEOPLE.length + ' people, ' + SITES.length + ' sites, ' + VISITS.length + ' visits',
-  );
-  await mongoose.disconnect();
+  await runSeed();
   process.exit(0);
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+if (require.main === module) {
+  main().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}

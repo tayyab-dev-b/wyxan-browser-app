@@ -54,6 +54,42 @@ The API's root route (`GET /`) doubles as its health check — Render's
    `api/src/main.ts`), so the Vercel-hosted web app can call the
    Render-hosted API from the browser without further configuration.
 
+## Alternative: Vercel (API)
+
+The API can also run as a Vercel serverless function instead of a
+Render web service — `api/api/index.ts` is a serverless entry that
+bootstraps the same Nest app once per process and serves it through a
+cached Express instance, and `api/vercel.json` rewrites every path to
+that function (60s max duration). `src/main.ts` is untouched and
+`npm run start:prod` keeps working for local / Render runs.
+
+To deploy this way:
+
+1. Create a **separate Vercel project** for the API with its
+   **Root Directory set to `api`**. Do not override the build command —
+   Vercel detects and builds the function itself.
+2. Set the environment variables:
+   - `MONGODB_URI` — the Atlas connection string, pointing at the
+     `wyxan` database
+     (`mongodb+srv://<user>:<password>@<cluster>/wyxan?...`).
+   - `SEED_TOKEN` — a one-time secret of your choosing, used only for
+     the seed call below; remove it afterwards.
+3. Seed the database (once) by calling the temporary seed route,
+   which loads the same tidepool demo data as `npm run seed`:
+
+   ```sh
+   curl -X POST https://<api-url>/__seed -H "x-seed-token: <SEED_TOKEN>"
+   ```
+
+   It answers with a JSON summary
+   (`{"seeded":true,"people":5,"sites":10,"visits":34}`). Without the
+   correct `x-seed-token` header it returns 404. After seeding, delete
+   the `SEED_TOKEN` environment variable (and the route can be removed
+   from `api/api/index.ts`).
+4. Point the web app at it: set `NEXT_PUBLIC_API_URL` to the Vercel
+   API URL in the web project, as in step 4 above. CORS needs no
+   changes — the serverless entry enables it just like `main.ts`.
+
 ## Sanity check after deploying
 
 - `GET https://<your-api>.onrender.com/` answers (health check).
