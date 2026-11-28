@@ -1,10 +1,10 @@
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
-import { Site, SiteSchema } from './site.schema';
-import { SitesService } from './sites.service';
-import { SitesController } from './sites.controller';
-import { SearchService } from './search.service';
-import { SearchController } from './search.controller';
+import { Site, SiteSchema } from './site.schema.js';
+import { SitesService } from './sites.service.js';
+import { SitesController } from './sites.controller.js';
+import { SearchService } from './search.service.js';
+import { SearchController } from './search.controller.js';
 
 @Module({
   imports: [
