@@ -1,10 +1,10 @@
 import { config as loadEnv } from 'dotenv';
 loadEnv();
 import * as mongoose from 'mongoose';
-import { PersonSchema } from './people/person.schema';
-import { SiteSchema } from './sites/site.schema';
-import { VisitSchema } from './visits/visit.schema';
-import { sanitizeAndRewriteLinks } from './sites/sanitize';
+import { PersonSchema } from './people/person.schema.js';
+import { SiteSchema } from './sites/site.schema.js';
+import { VisitSchema } from './visits/visit.schema.js';
+import { sanitizeAndRewriteLinks } from './sites/sanitize.js';
 
 const uri = process.env.MONGODB_URI ?? 'mongodb://127.0.0.1:27017/wyxan';
 
